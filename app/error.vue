@@ -1,18 +1,27 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
 
-defineProps<{
+const props = defineProps<{
   error: NuxtError
 }>()
 
+const title = computed(() => {
+  if (props.error.statusCode === 403) {
+    return 'Доступ запрещён'
+  }
+  if (props.error.statusCode === 401) {
+    return 'Требуется авторизация'
+  }
+  return 'Страница не найдена'
+})
+
 useSeoMeta({
-  title: 'Page not found',
-  description: 'We are sorry but this page could not be found.'
+  title
 })
 
 useHead({
   htmlAttrs: {
-    lang: 'en'
+    lang: 'ru'
   }
 })
 </script>

@@ -1,69 +1,113 @@
 <script setup lang="ts">
-import { sub } from 'date-fns'
-import type { DropdownMenuItem } from '@nuxt/ui'
-import type { Period, Range } from '~/types'
+import type { Course, Dialogue, Exercise, Lesson } from '~/types'
 
-const { isNotificationsSlideoverOpen } = useDashboard()
+const { data: courses } = await useBackendFetch<Course[]>('study', '/courses')
+const { data: lessons } = await useBackendFetch<Lesson[]>('study', '/lessons')
+const { data: dialogues } = await useBackendFetch<Dialogue[]>('study', '/dialogues')
+const { data: exercises } = await useBackendFetch<Exercise[]>('study', '/exercises')
 
-const items = [[{
-  label: 'New mail',
-  icon: 'i-lucide-send',
-  to: '/inbox'
-}, {
-  label: 'New customer',
-  icon: 'i-lucide-user-plus',
-  to: '/courses'
-}]] satisfies DropdownMenuItem[][]
+const stats = computed(() => [
+  { label: 'Курсы', value: courses.value?.length ?? 0, icon: 'i-lucide-book-open' },
+  { label: 'Уроки', value: lessons.value?.length ?? 0, icon: 'i-lucide-list-video' },
+  { label: 'Диалоги', value: dialogues.value?.length ?? 0, icon: 'i-lucide-message-square-text' },
+  { label: 'Задания', value: exercises.value?.length ?? 0, icon: 'i-lucide-circle-help' }
+])
 
-const range = shallowRef<Range>({
-  start: sub(new Date(), { days: 14 }),
-  end: new Date()
+const courseList = computed(() => courses.value ?? [])
+
+const lessonsByCourse = computed(() => {
+  const counts = new Map<string, number>()
+
+  for (const lesson of lessons.value ?? []) {
+    if (lesson.course_id) {
+      counts.set(lesson.course_id, (counts.get(lesson.course_id) ?? 0) + 1)
+    }
+  }
+
+  return counts
 })
-const period = ref<Period>('daily')
 </script>
 
 <template>
   <UDashboardPanel id="home">
     <template #header>
-      <UDashboardNavbar title="Home" :ui="{ right: 'gap-3' }">
+      <UDashboardNavbar title="Обзор">
         <template #leading>
           <UDashboardSidebarCollapse />
         </template>
-
-        <template #right>
-          <UTooltip text="Notifications" :shortcuts="['N']">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              square
-              @click="isNotificationsSlideoverOpen = true"
-            >
-              <UChip color="error" inset>
-                <UIcon name="i-lucide-bell" class="size-5 shrink-0" />
-              </UChip>
-            </UButton>
-          </UTooltip>
-
-          <UDropdownMenu :items="items">
-            <UButton icon="i-lucide-plus" size="md" class="rounded-full" />
-          </UDropdownMenu>
-        </template>
       </UDashboardNavbar>
-
-      <UDashboardToolbar>
-        <template #left>
-          <!-- NOTE: The `-ms-1` class is used to align with the `DashboardSidebarCollapse` button here. -->
-          <HomeDateRangePicker v-model="range" class="-ms-1" />
-
-          <HomePeriodSelect v-model="period" :range="range" />
-        </template>
-      </UDashboardToolbar>
     </template>
 
     <template #body>
-      <HomeStats :period="period" :range="range" />
-      <HomeChart :period="period" :range="range" />
-      <HomeSales :period="period" :range="range" />
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          v-for="stat in stats"
+          :key="stat.label"
+          class="flex items-center gap-3 rounded-lg border border-default p-4"
+        >
+          <UIcon :name="stat.icon" class="size-8 shrink-0 text-primary" />
+          <div>
+            <p class="text-sm text-muted">
+              {{ stat.label }}
+            </p>
+            <p class="text-2xl font-semibold">
+              {{ stat.value }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">
+            Курсы
+          </h2>
+          <UButton
+            to="/courses"
+            label="Все курсы"
+            color="neutral"
+            variant="ghost"
+            trailing-icon="i-lucide-arrow-right"
+          />
+        </div>
+
+        <div v-if="courseList.length" class="grid gap-3 sm:grid-cols-2">
+          <NuxtLink
+            v-for="course in courseList"
+            :key="course.id"
+            :to="`/courses/${course.id}`"
+            class="rounded-lg border border-default p-4 transition-colors hover:border-primary/50 hover:bg-elevated/50"
+          >
+            <div class="flex items-center gap-2">
+              <p class="font-medium">
+                {{ course.name }}
+              </p>
+              <UBadge
+                v-if="course.is_published"
+                label="Опубликован"
+                color="success"
+                variant="subtle"
+              />
+              <UBadge
+                v-else
+                label="Черновик"
+                color="neutral"
+                variant="subtle"
+              />
+            </div>
+            <p class="mt-1 line-clamp-2 text-sm text-muted">
+              {{ course.description || 'Без описания' }}
+            </p>
+            <p class="mt-2 text-xs text-dimmed">
+              Уроков: {{ lessonsByCourse.get(course.id) ?? 0 }}
+            </p>
+          </NuxtLink>
+        </div>
+
+        <p v-else class="text-sm text-muted">
+          Курсов пока нет.
+        </p>
+      </div>
     </template>
   </UDashboardPanel>
 </template>

@@ -1,60 +1,44 @@
-import type { AvatarProps } from '@nuxt/ui'
-
-export type CourseStatus = 'subscribed' | 'unsubscribed' | 'bounced'
-export type SaleStatus = 'paid' | 'failed' | 'refunded'
+export interface SessionUser {
+  id: string
+  name: string
+  email: string
+  groups: string[]
+  avatar?: string
+}
 
 export interface Course {
-  id: number
+  id: string
   name: string
   description: string
-  logo_path?: AvatarProps
-  status: CourseStatus
-  location: string
+  updated: string
+  logo_path?: string
+  is_published?: boolean
 }
 
-export interface Mail {
-  id: number
-  unread?: boolean
-  from: Course
-  subject: string
-  body: string
-  date: string
-}
-
-export interface Member {
-  name: string
-  username: string
-  role: 'member' | 'owner'
-  avatar: AvatarProps
-}
-
-export interface Stat {
-  title: string
-  icon: string
-  value: number | string
-  variation: number
-  formatter?: (value: number) => string
-}
-
-export interface Sale {
+export interface Lesson {
   id: string
-  date: string
-  status: SaleStatus
-  email: string
-  amount: number
+  course_id?: string
+  title: string
+  description: string
+  updated: string
+  position?: number
+  dialogs?: Dialogue[]
+  exercises?: Exercise[]
 }
 
-export interface Notification {
-  id: number
-  unread?: boolean
-  sender: Course
-  body: string
-  date: string
+export interface Dialogue {
+  id: string
+  lesson_id?: string
+  text: string
+  image_svg?: string
+  position?: number
+  updated: string
 }
 
-export type Period = 'daily' | 'weekly' | 'monthly'
-
-export interface Range {
-  start: Date
-  end: Date
+export interface Exercise {
+  id: string
+  lesson_id?: string
+  data: string[]
+  position?: number
+  updated: string
 }

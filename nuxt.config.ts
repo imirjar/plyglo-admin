@@ -12,9 +12,21 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
-  routeRules: {
-    '/api/**': {
-      cors: true
+  runtimeConfig: {
+    // Server-only. Переопределяется через NUXT_STUDY_URL / NUXT_PROGRESS_URL.
+    studyUrl: 'http://localhost:6060',
+    progressUrl: 'http://localhost:8002',
+    sessionPassword: '',
+    oidc: {
+      authorizeUrl: 'https://auth.plyglo.com/application/o/authorize/',
+      tokenUrl: 'https://auth.plyglo.com/application/o/token/',
+      userinfoUrl: 'https://auth.plyglo.com/application/o/userinfo/',
+      endSessionUrl: 'https://auth.plyglo.com/application/o/plyglo/end-session/',
+      clientId: 'ID9FYsYcnUzeANxL5larGz4wULb1MaP0korxulss',
+      adminGroup: 'admins'
+    },
+    public: {
+      siteUrl: 'http://localhost:3000'
     }
   },
 

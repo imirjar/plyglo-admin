@@ -1,64 +1,88 @@
-# Nuxt Dashboard Template
+# Plyglo Dashboard
 
-[![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
+Админ-панель Plyglo на Nuxt 4 + Nuxt UI: управление курсами, уроками, диалогами и заданиями через `plyglo-study` (и `plyglo-progress`). Доступ разрешён только пользователям Authentik с группой `admins`.
 
-Get started with the Nuxt dashboard template with multiple pages, collapsible sidebar, keyboard shortcuts, light & dark mode, command palette and more, powered by [Nuxt UI](https://ui.nuxt.com).
+## Что умеет
 
-- [Live demo](https://dashboard-template.nuxt.dev/)
-- [Documentation](https://ui.nuxt.com/docs/getting-started/installation/nuxt)
+- Вход через OIDC Authentik (authorization code + PKCE, server-side в Nitro).
+- Проверка группы `admins` из userinfo; остальным — `403`.
+- Обзор: количество курсов, уроков, диалогов, заданий.
+- Курсы: список, создание, редактирование, удаление.
+- Уроки внутри курса: создание, редактирование, удаление.
+- Диалоги и задания внутри урока: создание, редактирование, удаление.
+- Все запросы к бэкенду идут через Nuxt server (BFF) с cookie-сессией; браузер не видит токены.
+- При редактировании задания поле «Правильные ответы» можно оставить пустым — `plyglo-study` сохранит прежние ответы.
 
-<a href="https://dashboard-template.nuxt.dev/" target="_blank">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://ui.nuxt.com/assets/templates/nuxt/dashboard-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://ui.nuxt.com/assets/templates/nuxt/dashboard-light.png">
-    <img alt="Nuxt Dashboard Template" src="https://ui.nuxt.com/assets/templates/nuxt/dashboard-light.png">
-  </picture>
-</a>
+## Переменные окружения
 
-> The dashboard template for Vue is on https://github.com/nuxt-ui-templates/dashboard-vue.
+Скопируйте `.env.example` в `.env`:
 
-## Quick Start
-
-```bash [Terminal]
-npm create nuxt@latest -- -t github:nuxt-ui-templates/dashboard
+```bash
+cp .env.example .env
+openssl rand -hex 32   # → NUXT_SESSION_PASSWORD
 ```
 
-## Deploy your own
+| Переменная | Обязательна | Назначение |
+|---|---|---|
+| `NUXT_SESSION_PASSWORD` | да | секрет шифрования cookie сессии, минимум 32 символа |
+| `NUXT_PUBLIC_SITE_URL` | да | публичный URL; из него собирается `redirect_uri = <siteUrl>/auth/callback` и флаг `secure` cookie |
+| `NUXT_STUDY_URL` | да | адрес `plyglo-study` для server-side запросов (локально `http://localhost:6060`) |
+| `NUXT_PROGRESS_URL` | да | адрес `plyglo-progress` (локально `http://localhost:8002`) |
+| `NUXT_OIDC_CLIENT_ID` | нет | по умолчанию публичный OIDC-клиент `plyglo` |
+| `NUXT_OIDC_ADMIN_GROUP` | нет | по умолчанию `admins` |
+| `NUXT_OIDC_AUTHORIZE_URL` | нет | по умолчанию `https://auth.plyglo.com/application/o/authorize/` |
+| `NUXT_OIDC_TOKEN_URL` | нет | по умолчанию `https://auth.plyglo.com/application/o/token/` (можно указать внутренний адрес `http://authentik-server:9000/...`) |
+| `NUXT_OIDC_USERINFO_URL` | нет | по умолчанию `https://auth.plyglo.com/application/o/userinfo/` |
+| `NUXT_OIDC_END_SESSION_URL` | нет | по умолчанию `https://auth.plyglo.com/application/o/plyglo/end-session/` |
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-name=dashboard&repository-url=https%3A%2F%2Fgithub.com%2Fnuxt-ui-templates%2Fdashboard&demo-image=https%3A%2F%2Fui.nuxt.com%2Fassets%2Ftemplates%2Fnuxt%2Fdashboard-dark.png&demo-url=https%3A%2F%2Fdashboard-template.nuxt.dev%2F&demo-title=Nuxt%20Dashboard%20Template&demo-description=A%20dashboard%20template%20with%20multi-column%20layout%20for%20building%20sophisticated%20admin%20interfaces.)
+Callbacks, которые должны быть в Authentik OIDC-провайдере `plyglo` (см. `auth/blueprints/study.yaml`):
 
-## Setup
+- прод: `https://dashboard.plyglo.com/auth/callback` и `https://dashboard.plyglo.com/`
+- локально: regex уже разрешает `http://localhost:3000/...`
 
-Make sure to install the dependencies:
+## Локальный запуск
+
+1. Поднимите локально `plyglo-study` на `http://localhost:6060` (или укажите другой URL в `NUXT_STUDY_URL`).
+2. Заполните `.env` (`NUXT_SESSION_PASSWORD` минимум 32 символа).
+3. Запустите:
 
 ```bash
 pnpm install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
 pnpm dev
 ```
 
-## Production
+Откройте `http://localhost:3000` — произойдёт редирект на Authentik. Нужен пользователь в группе `admins`.
 
-Build the application for production:
-
-```bash
-pnpm build
-```
-
-Locally preview production build:
+## Проверки и сборка
 
 ```bash
-pnpm preview
+pnpm run lint
+pnpm run typecheck
+pnpm run build
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+## Docker
 
-## Renovate integration
+```bash
+docker build -t plyglo-dashboard .
+docker run --rm -p 3000:3000 --env-file .env plyglo-dashboard
+```
 
-Install [Renovate GitHub app](https://github.com/apps/renovate/installations/select_target) on your repository and you are good to go.
+Продовый compose-сервис описан в корневом репозитории: `frontend/compose.yaml` (`dashboard`, домен `dashboard.plyglo.com`), переменные — `DASHBOARD_TAG` и `DASHBOARD_SESSION_PASSWORD`.
+
+## Маршруты
+
+| Маршрут | Назначение |
+|---|---|
+| `GET /auth/login` | старт OIDC (PKCE, state в сессии) |
+| `GET /auth/callback` | обмен кода, проверка группы `admins`, создание сессии |
+| `GET /auth/logout` | очистка сессии и выход из Authentik |
+| `GET /api/me` | текущий пользователь |
+| `ANY /api/backend/<study\|progress>/<path>` | server-side прокси к бэкендам |
+
+`server/middleware/auth.ts` закрывает все страницы и `/api/*` (кроме `/auth/*`), проверяет сессию и группу `admins`.
+
+## Дальнейшие шаги
+
+- Управление пользователями Authentik (список, редактирование) через Authentik API.
+- Раздел `plyglo-progress` в дашборде (просмотр и сброс прогресса пользователей).
