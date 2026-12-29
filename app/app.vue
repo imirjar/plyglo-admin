@@ -17,7 +17,7 @@ useHead({
   }
 })
 
-const title = 'Plyglo Dashboard'
+const title = 'Plyglo Admin'
 const description = 'Панель управления курсами, уроками и заданиями Plyglo'
 
 useSeoMeta({

@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
     return
   }
 
-  const session = await useDashboardSession(event)
+  const session = await useAdminSession(event)
   const user = session.data.user
 
   if (!user) {

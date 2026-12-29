@@ -1,5 +1,5 @@
 {
-  "name": "plyglo-dashboard",
+  "name": "plyglo-admin",
   "private": true,
   "type": "module",
   "scripts": {

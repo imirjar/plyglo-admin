@@ -1,6 +1,6 @@
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
-  const session = await useDashboardSession(event)
+  const session = await useAdminSession(event)
   const pending = session.data.oauth
 
   if (!pending || query.state !== pending.state) {

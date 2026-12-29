@@ -1,4 +1,4 @@
-# Plyglo Dashboard
+# Plyglo Admin
 
 Админ-панель Plyglo на Nuxt 4 + Nuxt UI: управление курсами, уроками, диалогами и заданиями через `plyglo-study` (и `plyglo-progress`). Доступ разрешён только пользователям Authentik с группой `admins`.
 
@@ -37,7 +37,7 @@ openssl rand -hex 32   # → NUXT_SESSION_PASSWORD
 
 Callbacks, которые должны быть в Authentik OIDC-провайдере `plyglo` (см. `auth/blueprints/study.yaml`):
 
-- прод: `https://dashboard.plyglo.com/auth/callback` и `https://dashboard.plyglo.com/`
+- прод: `https://admin.plyglo.com/auth/callback` и `https://admin.plyglo.com/`
 - локально: regex уже разрешает `http://localhost:3000/...`
 
 ## Локальный запуск
@@ -64,11 +64,11 @@ pnpm run build
 ## Docker
 
 ```bash
-docker build -t plyglo-dashboard .
-docker run --rm -p 3000:3000 --env-file .env plyglo-dashboard
+docker build -t plyglo-admin .
+docker run --rm -p 3000:3000 --env-file .env plyglo-admin
 ```
 
-Продовый compose-сервис описан в корневом репозитории: `frontend/compose.yaml` (`dashboard`, домен `dashboard.plyglo.com`), переменные — `DASHBOARD_TAG` и `DASHBOARD_SESSION_PASSWORD`.
+Продовый compose-сервис описан в корневом репозитории: `frontend/compose.yaml` (`admin`, домен `admin.plyglo.com`), переменные — `ADMIN_TAG` и `ADMIN_SESSION_PASSWORD`.
 
 ## Маршруты
 

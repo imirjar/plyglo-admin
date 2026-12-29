@@ -1,5 +1,5 @@
 export default defineEventHandler(async (event) => {
-  const session = await useDashboardSession(event)
+  const session = await useAdminSession(event)
   const redirectTo = sanitizeRedirect(getQuery(event).redirect)
 
   if (session.data.user) {

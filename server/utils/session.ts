@@ -14,7 +14,7 @@ export interface PendingAuth {
   redirectTo: string
 }
 
-export interface DashboardSession {
+export interface AdminSession {
   user?: SessionUser
   oauth?: PendingAuth
 }
@@ -31,7 +31,7 @@ export function getSessionConfig(event: H3Event) {
   }
 
   return {
-    name: 'plyglo-dashboard-session',
+    name: 'plyglo-admin-session',
     password,
     maxAge: 60 * 60 * 24 * 7,
     cookie: {
@@ -43,6 +43,6 @@ export function getSessionConfig(event: H3Event) {
   }
 }
 
-export function useDashboardSession(event: H3Event) {
-  return useSession<DashboardSession>(event, getSessionConfig(event))
+export function useAdminSession(event: H3Event) {
+  return useSession<AdminSession>(event, getSessionConfig(event))
 }
