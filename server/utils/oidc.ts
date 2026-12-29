@@ -18,6 +18,7 @@ interface OidcUserInfo {
   email?: string
   picture?: string
   groups?: unknown
+  is_superuser?: unknown
 }
 
 export function oidcConfig(event: H3Event) {
@@ -131,10 +132,11 @@ export function mapUserInfo(info: OidcUserInfo): SessionUser {
     name: info.name || fullName || info.preferred_username || info.nickname || info.email || 'Пользователь',
     email: info.email ?? '',
     groups: Array.isArray(info.groups) ? info.groups.filter((group): group is string => typeof group === 'string') : [],
-    avatar: info.picture || undefined
+    avatar: info.picture || undefined,
+    isSuperuser: info.is_superuser === true
   }
 }
 
 export function isAdmin(event: H3Event, user: SessionUser) {
-  return user.groups.includes(oidcConfig(event).adminGroup)
+  return user.isSuperuser === true || user.groups.includes(oidcConfig(event).adminGroup)
 }

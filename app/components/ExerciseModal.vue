@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { Exercise } from '~/types'
+import type { Exercise, Lesson } from '~/types'
 
 const props = defineProps<{
-  lessonId: string
+  lessonId?: string
+  lessons?: Lesson[]
   exercise?: Exercise | null
 }>()
 
@@ -15,11 +16,17 @@ const toast = useToast()
 const isSaving = ref(false)
 
 const state = reactive({
+  lesson_id: '',
   prompt: '',
   options: '',
   answers: '',
   position: '0'
 })
+
+const lessonOptions = computed(() => (props.lessons ?? []).map(lesson => ({
+  label: lesson.title,
+  value: lesson.id
+})))
 
 function splitLines(value: string) {
   return value
@@ -34,6 +41,7 @@ watch(open, (value) => {
   }
 
   const data = props.exercise?.data ?? []
+  state.lesson_id = props.exercise?.lesson_id || props.lessonId || props.lessons?.[0]?.id || ''
   state.prompt = data[0] ?? ''
   state.options = data.slice(1).join('\n')
   state.answers = ''
@@ -41,6 +49,10 @@ watch(open, (value) => {
 })
 
 async function onSubmit() {
+  if (!state.lesson_id) {
+    toast.add({ title: 'Выберите урок', color: 'error' })
+    return
+  }
   if (!state.prompt.trim()) {
     toast.add({ title: 'Укажите вопрос задания', color: 'error' })
     return
@@ -57,7 +69,7 @@ async function onSubmit() {
   try {
     const data = [state.prompt.trim(), ...splitLines(state.options)]
     const body: Record<string, unknown> = {
-      lesson_id: props.exercise?.lesson_id || props.lessonId,
+      lesson_id: state.lesson_id,
       data,
       position: Number.parseInt(state.position, 10) || 0
     }
@@ -98,6 +110,14 @@ async function onSubmit() {
 
     <template #body>
       <form class="space-y-4" @submit.prevent="onSubmit">
+        <UFormField v-if="lessonOptions.length" label="Урок">
+          <USelect
+            v-model="state.lesson_id"
+            :items="lessonOptions"
+            class="w-full"
+          />
+        </UFormField>
+
         <UFormField label="Вопрос">
           <UTextarea v-model="state.prompt" class="w-full" :rows="2" />
         </UFormField>

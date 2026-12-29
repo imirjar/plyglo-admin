@@ -1,15 +1,16 @@
 # Plyglo Admin
 
-Админ-панель Plyglo на Nuxt 4 + Nuxt UI: управление курсами, уроками, диалогами и заданиями через `plyglo-study` (и `plyglo-progress`). Доступ разрешён только пользователям Authentik с группой `admins`.
+Админ-панель Plyglo на Nuxt 4 + Nuxt UI: управление курсами, уроками, диалогами и заданиями через `plyglo-study` (и `plyglo-progress`). Доступ разрешён только пользователям Authentik с группой `admins` и суперпользователям (bootstrap-пользователь Authentik получает `admins` автоматически).
 
 ## Что умеет
 
 - Вход через OIDC Authentik (authorization code + PKCE, server-side в Nitro).
 - Проверка группы `admins` из userinfo; остальным — `403`.
-- Обзор: количество курсов, уроков, диалогов, заданий.
-- Курсы: список, создание, редактирование, удаление.
-- Уроки внутри курса: создание, редактирование, удаление.
-- Диалоги и задания внутри урока: создание, редактирование, удаление.
+- Курсы: список с поиском и фильтром статуса, создание, редактирование, удаление.
+- Страница курса: табы «Уроки / Диалоги / Задания» с фильтрами; создание, редактирование и удаление уроков, диалогов и заданий.
+- Пользователи: список из Authentik с поиском/фильтрами; создание, редактирование профиля, смена пароля, деактивация, удаление.
+- Роли пользователей: назначение групп Authentik (`students`, `teachers`, `admins`).
+- Прогресс пользователя: записи на курсы, завершённые задания, ручное добавление/удаление заданий, сброс прогресса, отписка от курса.
 - Все запросы к бэкенду идут через Nuxt server (BFF) с cookie-сессией; браузер не видит токены.
 - При редактировании задания поле «Правильные ответы» можно оставить пустым — `plyglo-study` сохранит прежние ответы.
 
@@ -28,14 +29,16 @@ openssl rand -hex 32   # → NUXT_SESSION_PASSWORD
 | `NUXT_PUBLIC_SITE_URL` | да | публичный URL; из него собирается `redirect_uri = <siteUrl>/auth/callback` и флаг `secure` cookie |
 | `NUXT_STUDY_URL` | да | адрес `plyglo-study` для server-side запросов (локально `http://localhost:6060`) |
 | `NUXT_PROGRESS_URL` | да | адрес `plyglo-progress` (локально `http://localhost:8002`) |
-| `NUXT_OIDC_CLIENT_ID` | нет | по умолчанию публичный OIDC-клиент `plyglo` |
+| `NUXT_OIDC_CLIENT_ID` | нет | по умолчанию публичный OIDC-клиент приложения `plyglo-admin` (`plyglo-admin-public-client`) |
 | `NUXT_OIDC_ADMIN_GROUP` | нет | по умолчанию `admins` |
 | `NUXT_OIDC_AUTHORIZE_URL` | нет | по умолчанию `https://auth.plyglo.com/application/o/authorize/` |
 | `NUXT_OIDC_TOKEN_URL` | нет | по умолчанию `https://auth.plyglo.com/application/o/token/` (можно указать внутренний адрес `http://authentik-server:9000/...`) |
 | `NUXT_OIDC_USERINFO_URL` | нет | по умолчанию `https://auth.plyglo.com/application/o/userinfo/` |
-| `NUXT_OIDC_END_SESSION_URL` | нет | по умолчанию `https://auth.plyglo.com/application/o/plyglo/end-session/` |
+| `NUXT_OIDC_END_SESSION_URL` | нет | по умолчанию `https://auth.plyglo.com/application/o/plyglo-admin/end-session/` |
+| `NUXT_AUTHENTIK_API_URL` | нет | по умолчанию `https://auth.plyglo.com` |
+| `NUXT_AUTHENTIK_API_TOKEN` | да (для вкладки «Пользователи») | API-токен Authentik с правами на пользователей и группы (Directory → Tokens and App passwords) |
 
-Callbacks, которые должны быть в Authentik OIDC-провайдере `plyglo` (см. `auth/blueprints/study.yaml`):
+Callbacks, которые должны быть в Authentik OIDC-провайдере приложения `plyglo-admin` (см. `auth/blueprints/study.yaml`):
 
 - прод: `https://admin.plyglo.com/auth/callback` и `https://admin.plyglo.com/`
 - локально: regex уже разрешает `http://localhost:3000/...`
@@ -84,5 +87,4 @@ docker run --rm -p 3000:3000 --env-file .env plyglo-admin
 
 ## Дальнейшие шаги
 
-- Управление пользователями Authentik (список, редактирование) через Authentik API.
-- Раздел `plyglo-progress` в дашборде (просмотр и сброс прогресса пользователей).
+- Возможное расширение работы с прогрессом (история попыток, аналитика).

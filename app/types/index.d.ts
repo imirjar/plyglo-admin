@@ -4,6 +4,7 @@ export interface SessionUser {
   email: string
   groups: string[]
   avatar?: string
+  isSuperuser?: boolean
 }
 
 export interface Course {
@@ -33,6 +34,39 @@ export interface Dialogue {
   image_svg?: string
   position?: number
   updated: string
+}
+
+export interface AdminGroup {
+  id: string
+  name: string
+}
+
+export interface AdminUser {
+  id: string
+  uid: string
+  username: string
+  name: string
+  email: string
+  isActive: boolean
+  isSuperuser: boolean
+  avatar?: string
+  lastLogin?: string
+  groups: AdminGroup[]
+}
+
+export interface Enrollment {
+  user_id: string
+  course_id: string
+  enrolled_at: string
+  completed_at?: string
+}
+
+export interface ExerciseCompletion {
+  user_id: string
+  course_id: string
+  lesson_id: string
+  exercise_id: string
+  completed_at: string
 }
 
 export interface Exercise {

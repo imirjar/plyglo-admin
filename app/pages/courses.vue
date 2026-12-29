@@ -5,6 +5,23 @@ const { data: courses, status, refresh } = await useBackendFetch<Course[]>('stud
 const toast = useToast()
 
 const courseList = computed(() => courses.value ?? [])
+const search = ref('')
+const statusFilter = ref<'all' | 'published' | 'draft'>('all')
+
+const filteredCourses = computed(() => {
+  const query = search.value.trim().toLowerCase()
+
+  return courseList.value.filter((course) => {
+    const matchesSearch = !query
+      || course.name.toLowerCase().includes(query)
+      || course.description.toLowerCase().includes(query)
+    const matchesStatus = statusFilter.value === 'all'
+      || (statusFilter.value === 'published' && course.is_published)
+      || (statusFilter.value === 'draft' && !course.is_published)
+
+    return matchesSearch && matchesStatus
+  })
+})
 
 const modalOpen = ref(false)
 const editing = ref<Course | null>(null)
@@ -67,13 +84,31 @@ async function confirmDelete() {
     </template>
 
     <template #body>
+      <div class="flex flex-wrap items-center gap-3">
+        <UInput
+          v-model="search"
+          icon="i-lucide-search"
+          placeholder="Поиск курсов..."
+          class="max-w-sm flex-1"
+        />
+        <USelect
+          v-model="statusFilter"
+          :items="[
+            { label: 'Все курсы', value: 'all' },
+            { label: 'Опубликованные', value: 'published' },
+            { label: 'Черновики', value: 'draft' }
+          ]"
+          class="min-w-44"
+        />
+      </div>
+
       <div v-if="status === 'pending'" class="text-sm text-muted">
         Загрузка…
       </div>
 
-      <div v-else-if="courseList.length" class="divide-y divide-default rounded-lg border border-default">
+      <div v-else-if="filteredCourses.length" class="divide-y divide-default rounded-lg border border-default">
         <div
-          v-for="course in courseList"
+          v-for="course in filteredCourses"
           :key="course.id"
           class="flex flex-wrap items-center gap-4 p-4"
         >
@@ -130,7 +165,7 @@ async function confirmDelete() {
       </div>
 
       <p v-else class="text-sm text-muted">
-        Курсов пока нет. Создайте первый курс.
+        {{ courseList.length ? 'Курсы по фильтру не найдены.' : 'Курсов пока нет. Создайте первый курс.' }}
       </p>
 
       <CourseModal

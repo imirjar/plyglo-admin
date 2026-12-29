@@ -6,6 +6,7 @@ export interface SessionUser {
   email: string
   groups: string[]
   avatar?: string
+  isSuperuser?: boolean
 }
 
 export interface PendingAuth {

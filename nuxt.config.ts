@@ -21,9 +21,13 @@ export default defineNuxtConfig({
       authorizeUrl: 'https://auth.plyglo.com/application/o/authorize/',
       tokenUrl: 'https://auth.plyglo.com/application/o/token/',
       userinfoUrl: 'https://auth.plyglo.com/application/o/userinfo/',
-      endSessionUrl: 'https://auth.plyglo.com/application/o/plyglo/end-session/',
-      clientId: 'ID9FYsYcnUzeANxL5larGz4wULb1MaP0korxulss',
+      endSessionUrl: 'https://auth.plyglo.com/application/o/plyglo-admin/end-session/',
+      clientId: 'plyglo-admin-public-client',
       adminGroup: 'admins'
+    },
+    authentik: {
+      apiUrl: 'https://auth.plyglo.com',
+      apiToken: ''
     },
     public: {
       siteUrl: 'http://localhost:3000'

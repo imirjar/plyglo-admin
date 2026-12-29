@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { Dialogue } from '~/types'
+import type { Dialogue, Lesson } from '~/types'
 
 const props = defineProps<{
-  lessonId: string
+  lessonId?: string
+  lessons?: Lesson[]
   dialogue?: Dialogue | null
 }>()
 
@@ -15,22 +16,33 @@ const toast = useToast()
 const isSaving = ref(false)
 
 const state = reactive({
+  lesson_id: '',
   text: '',
   image_svg: '',
   position: '0'
 })
+
+const lessonOptions = computed(() => (props.lessons ?? []).map(lesson => ({
+  label: lesson.title,
+  value: lesson.id
+})))
 
 watch(open, (value) => {
   if (!value) {
     return
   }
 
+  state.lesson_id = props.dialogue?.lesson_id || props.lessonId || props.lessons?.[0]?.id || ''
   state.text = props.dialogue?.text ?? ''
   state.image_svg = props.dialogue?.image_svg ?? ''
   state.position = String(props.dialogue?.position ?? 0)
 })
 
 async function onSubmit() {
+  if (!state.lesson_id) {
+    toast.add({ title: 'Выберите урок', color: 'error' })
+    return
+  }
   if (!state.text.trim()) {
     toast.add({ title: 'Укажите текст диалога', color: 'error' })
     return
@@ -39,7 +51,7 @@ async function onSubmit() {
   isSaving.value = true
   try {
     const body = {
-      lesson_id: props.dialogue?.lesson_id || props.lessonId,
+      lesson_id: state.lesson_id,
       text: state.text.trim(),
       image_svg: state.image_svg.trim(),
       position: Number.parseInt(state.position, 10) || 0
@@ -76,6 +88,14 @@ async function onSubmit() {
 
     <template #body>
       <form class="space-y-4" @submit.prevent="onSubmit">
+        <UFormField v-if="lessonOptions.length" label="Урок">
+          <USelect
+            v-model="state.lesson_id"
+            :items="lessonOptions"
+            class="w-full"
+          />
+        </UFormField>
+
         <UFormField label="Текст">
           <UTextarea v-model="state.text" class="w-full" :rows="4" />
         </UFormField>
