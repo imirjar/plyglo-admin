@@ -10,6 +10,13 @@ const { data: user } = await useFetch<SessionUser>('/api/me', {
 })
 
 const links: NavigationMenuItem[] = [{
+  label: 'Обзор',
+  icon: 'i-lucide-layout-dashboard',
+  to: '/',
+  onSelect: () => {
+    open.value = false
+  }
+}, {
   label: 'Курсы',
   icon: 'i-lucide-book-open',
   to: '/courses',

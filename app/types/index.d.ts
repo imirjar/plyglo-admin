@@ -76,3 +76,33 @@ export interface Exercise {
   position?: number
   updated: string
 }
+
+export interface OverviewCourse {
+  id: string
+  name: string
+  description: string
+  updated: string
+  isPublished: boolean
+  lessons: number
+  dialogues: number
+  exercises: number
+}
+
+export interface OverviewResponse {
+  content: {
+    courses: number
+    lessons: number
+    dialogues: number
+    exercises: number
+  } | null
+  users: {
+    total: number
+    active: number
+    admins: number
+  } | null
+  courses: OverviewCourse[]
+  errors: {
+    study?: string
+    authentik?: string
+  }
+}
