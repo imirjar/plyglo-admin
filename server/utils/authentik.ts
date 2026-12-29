@@ -113,6 +113,16 @@ export async function authentikRequest<T>(
   return JSON.parse(text) as T
 }
 
+function hasNextPage(value: unknown) {
+  if (typeof value === 'number') {
+    return value > 0
+  }
+  if (typeof value === 'string') {
+    return value !== '' && value !== '0'
+  }
+  return false
+}
+
 function pageUrl(basePath: string, page: number | string) {
   if (typeof page === 'string' && /^https?:\/\//.test(page)) {
     return page
@@ -134,11 +144,11 @@ async function fetchAllPages<T>(event: H3Event, path: string): Promise<T[]> {
     results.push(...(page.results ?? []))
 
     const nextPage = page.pagination?.next
-    if (nextPage === undefined || nextPage === null || nextPage === '') {
+    if (!hasNextPage(nextPage)) {
       break
     }
 
-    next = nextPage
+    next = nextPage as string | number
     url = pageUrl(path, next)
   }
 
