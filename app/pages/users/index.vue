@@ -2,7 +2,7 @@
 import type { AdminGroup, AdminUser } from '~/types'
 
 const headers = useRequestHeaders(['cookie'])
-const { data, status, refresh } = await useFetch<{ users: AdminUser[], groups: AdminGroup[] }>('/api/users', {
+const { data, status, error, refresh } = await useFetch<{ users: AdminUser[], groups: AdminGroup[] }>('/api/users', {
   headers
 })
 
@@ -79,6 +79,10 @@ const createModalOpen = ref(false)
 
       <div v-if="status === 'pending'" class="text-sm text-muted">
         Загрузка…
+      </div>
+
+      <div v-else-if="error" class="text-sm text-error">
+        Не удалось загрузить пользователей: {{ getApiError(error) }}
       </div>
 
       <div v-else-if="filteredUsers.length" class="divide-y divide-default rounded-lg border border-default">

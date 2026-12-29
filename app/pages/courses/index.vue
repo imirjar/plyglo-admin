@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Course } from '~/types'
 
-const { data: courses, status, refresh } = await useBackendFetch<Course[]>('study', '/courses')
+const { data: courses, status, error, refresh } = await useBackendFetch<Course[]>('study', '/courses')
 const toast = useToast()
 
 const courseList = computed(() => courses.value ?? [])
@@ -104,6 +104,10 @@ async function confirmDelete() {
 
       <div v-if="status === 'pending'" class="text-sm text-muted">
         Загрузка…
+      </div>
+
+      <div v-else-if="error" class="text-sm text-error">
+        Не удалось загрузить курсы: {{ getApiError(error) }}
       </div>
 
       <div v-else-if="filteredCourses.length" class="divide-y divide-default rounded-lg border border-default">
